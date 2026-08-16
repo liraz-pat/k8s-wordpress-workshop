@@ -1,0 +1,22 @@
+imagePullSecret: ecr-secret
+
+mariadb:
+  image:
+    repository: 892485120824.dkr.ecr.us-east-1.amazonaws.com/mariadb
+    tag: 10.6.4-focal
+
+  database: wordpress
+  user: wordpress
+
+  storage:
+    size: 5Gi
+
+wordpress:
+  replicas: 2
+
+  image:
+    repository: 892485120824.dkr.ecr.us-east-1.amazonaws.com/wordpress
+    tag: latest
+
+  service:
+    port: 80

@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wordpress
+
+spec:
+  replicas: {{ .Values.wordpress.replicas }}
+
+  selector:
+    matchLabels:
+      app: wordpress
+
+  template:
+    metadata:
+      labels:
+        app: wordpress
+
+    spec:
+      imagePullSecrets:
+        - name: {{ .Values.imagePullSecret }}
+
+      containers:
+        - name: wordpress
+          image: "{{ .Values.wordpress.image.repository }}:{{ .Values.wordpress.image.tag }}"
+
+          ports:
+            - containerPort: 80
+
+          env:
+            - name: WORDPRESS_DB_HOST
+              value: mariadb
+
+            - name: WORDPRESS_DB_USER
+              value: {{ .Values.mariadb.user | quote }}
+
+            - name: WORDPRESS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mariadb-secret
+                  key: MYSQL_PASSWORD
+
+            - name: WORDPRESS_DB_NAME
+              value: {{ .Values.mariadb.database | quote }}
